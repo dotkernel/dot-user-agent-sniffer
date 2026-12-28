@@ -95,4 +95,15 @@ class ClientDataTest extends TestCase
         $this->assertSame('engine_version', $data['engineVersion']);
         $this->assertSame('family', $data['family']);
     }
+
+    public function testExchangeArrayRestoresArrayCopy(): void
+    {
+        $this->subject->exchangeArray(['shortName' => 'CL', 'engineVersion' => '1.0']);
+
+        $copy = new ClientData();
+        $copy->exchangeArray($this->subject->getArrayCopy());
+
+        $this->assertSame('CL', $copy->getShortName());
+        $this->assertSame($this->subject->getArrayCopy(), $copy->getArrayCopy());
+    }
 }

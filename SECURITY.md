@@ -2,10 +2,10 @@
 
 ## Supported Versions
 
-| Version | Supported          | PHP Version                                                                                                            |
-|---------|--------------------|------------------------------------------------------------------------------------------------------------------------|
-| 3.x     | :white_check_mark: | ![PHP from Packagist (specify version)](https://img.shields.io/packagist/php-v/dotkernel/dot-user-agent-sniffer/3.8.0) |
-| <= 2.x  | :x:                |                                                                                                                        |
+| Version | Supported          | PHP Version                                                                                                             |
+|---------|--------------------|-------------------------------------------------------------------------------------------------------------------------|
+| 3.x     | :white_check_mark: | ![PHP from Packagist (specify version)](https://img.shields.io/packagist/php-v/dotkernel/dot-user-agent-sniffer/3.10.0) |
+| <= 2.x  | :x:                |                                                                                                                         |
 
 ## Reporting Potential Security Issues
 
@@ -24,7 +24,6 @@ project contributors a chance to resolve the vulnerability and issue a new
 release prior to any public exposure; this helps protect the project's
 users and provides them with a chance to upgrade and/or update to
 protect their applications.
-
 
 ## Policy
 

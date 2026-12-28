@@ -80,4 +80,15 @@ class OsDataTest extends TestCase
         $this->assertSame('platform', $data['platform']);
         $this->assertSame('family', $data['family']);
     }
+
+    public function testExchangeArrayRestoresArrayCopy(): void
+    {
+        $this->subject->exchangeArray(['shortName' => 'OS']);
+
+        $copy = new OsData();
+        $copy->exchangeArray($this->subject->getArrayCopy());
+
+        $this->assertSame('OS', $copy->getShortName());
+        $this->assertSame($this->subject->getArrayCopy(), $copy->getArrayCopy());
+    }
 }
