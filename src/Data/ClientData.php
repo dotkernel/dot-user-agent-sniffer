@@ -100,18 +100,24 @@ class ClientData implements ArraySerializableInterface
         return $this;
     }
 
+    /**
+     * @param array<string, mixed>|null $array
+     */
     public function exchangeArray(?array $array): void
     {
         $this
             ->setType($array['type'] ?? null)
             ->setName($array['name'] ?? null)
-            ->setShortName($array['short_name'] ?? null)
+            ->setShortName($array['shortName'] ?? $array['short_name'] ?? null)
             ->setVersion($array['version'] ?? null)
             ->setEngine($array['engine'] ?? null)
-            ->setEngineVersion($array['engine_version'] ?? null)
+            ->setEngineVersion($array['engineVersion'] ?? $array['engine_version'] ?? null)
             ->setFamily($array['family'] ?? null);
     }
 
+    /**
+     * @return array<string, string|null>
+     */
     public function getArrayCopy(): array
     {
         return [

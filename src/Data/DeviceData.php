@@ -6,6 +6,8 @@ namespace Dot\UserAgentSniffer\Data;
 
 use Laminas\Stdlib\ArraySerializableInterface;
 
+use function is_array;
+
 class DeviceData implements ArraySerializableInterface
 {
     protected ClientData $client;
@@ -20,6 +22,12 @@ class DeviceData implements ArraySerializableInterface
     {
         $this->client = new ClientData();
         $this->os     = new OsData();
+    }
+
+    public function __clone()
+    {
+        $this->client = clone $this->client;
+        $this->os     = clone $this->os;
     }
 
     public function getType(): ?string
@@ -111,6 +119,9 @@ class DeviceData implements ArraySerializableInterface
         return $this;
     }
 
+    /**
+     * @param array<string, mixed> $array
+     */
     public function exchangeArray(array $array): void
     {
         $this
@@ -119,8 +130,19 @@ class DeviceData implements ArraySerializableInterface
             ->setModel($array['model'] ?? null)
             ->setIsBot($array['isBot'] ?? null)
             ->setIsMobile($array['isMobile'] ?? null);
+
+        if (is_array($array['os'] ?? null)) {
+            $this->os->exchangeArray($array['os']);
+        }
+
+        if (is_array($array['client'] ?? null)) {
+            $this->client->exchangeArray($array['client']);
+        }
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getArrayCopy(): array
     {
         return [

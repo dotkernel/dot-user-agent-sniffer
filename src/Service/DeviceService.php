@@ -7,6 +7,8 @@ namespace Dot\UserAgentSniffer\Service;
 use DeviceDetector\DeviceDetector;
 use Dot\UserAgentSniffer\Data\DeviceData;
 
+use function is_array;
+
 class DeviceService implements DeviceServiceInterface
 {
     protected DeviceDetector $deviceDetector;
@@ -27,15 +29,19 @@ class DeviceService implements DeviceServiceInterface
         $brand = $this->deviceDetector->getBrandName();
         $model = $this->deviceDetector->getModel();
 
-        $this->deviceData
+        $client = $this->deviceDetector->getClient();
+        $os     = $this->deviceDetector->getOs();
+
+        $deviceData = clone $this->deviceData;
+        $deviceData
             ->setType(empty($type) ? null : $type)
             ->setBrand(empty($brand) ? null : $brand)
             ->setModel(empty($model) ? null : $model)
             ->setIsBot($this->deviceDetector->isBot())
             ->setIsMobile($this->deviceDetector->isMobile());
-        $this->deviceData->getClient()->exchangeArray($this->deviceDetector->getClient());
-        $this->deviceData->getOs()->exchangeArray($this->deviceDetector->getOs());
+        $deviceData->getClient()->exchangeArray(is_array($client) ? $client : null);
+        $deviceData->getOs()->exchangeArray(is_array($os) ? $os : null);
 
-        return $this->deviceData;
+        return $deviceData;
     }
 }

@@ -10,81 +10,67 @@ namespace Api\Example\Service;
 use Dot\UserAgentSniffer\Data\DeviceData;
 use Dot\UserAgentSniffer\Service\DeviceServiceInterface;
 
-/**
- * Class MyService
- * @package Api\Example\Service
- */
 class MyService
 {
-    /** @var DeviceServiceInterface $deviceService */
-    protected $deviceService;
-
-    /**
-     * MyService constructor.
-     * @param DeviceServiceInterface $deviceService
-     */
-    public function __construct(DeviceServiceInterface $deviceService)
-    {
-        $this->deviceService = $deviceService;
+    public function __construct(
+        private DeviceServiceInterface $deviceService,
+    ) {
     }
 
-    /**
-     * @param string $userAgent
-     * @return DeviceData
-     */
-    public function myMethod(string $userAgent)
+    public function myMethod(string $userAgent): DeviceData
     {
         return $this->deviceService->getDetails($userAgent);
     }
 }
 ```
 
-When called with an `$userAgent = 'Mozilla/5.0 (iPhone; CPU iPhone OS 13_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/78.0.3904.84 Mobile/15E148 Safari/604.1'`, `myMethod($userAgent)` returns an object with the following structure:
+Each call returns a new `Dot\UserAgentSniffer\Data\DeviceData` object. Use its getters to read the details:
 
 ```php
-Dot\UserAgentSniffer\Data\DeviceData::__set_state(array(
-    'type' => 'smartphone',
-    'brand' => 'Apple',
-    'model' => 'iPhone',
-    'isBot' => false,
-    'isMobile' => true,
-    'os' =>
-      Dot\UserAgentSniffer\Data\OsData::__set_state(array(
-        'name' => 'iOS',
-        'version' => '13.2',
-        'platform' => '',
-    )),
-    'client' =>
-      Dot\UserAgentSniffer\Data\ClientData::__set_state(array(
-        'type' => 'browser',
-        'name' => 'Chrome Mobile iOS',
-        'engine' => 'WebKit',
-        'version' => '78.0',
-    )),
-))
+$deviceData = $myService->myMethod($userAgent);
+
+$deviceData->getType();
+$deviceData->isMobile();
+$deviceData->getOs()->getName();
+$deviceData->getClient()->getName();
 ```
 
-The above call can also be chained as `myMethod($userAgent)->getArrayCopy()`, to retrieve the details as an array:
+To get the details as an array, call `getArrayCopy()`:
 
 ```php
-array (
-    'type' => 'smartphone',
-    'brand' => 'Apple',
-    'model' => 'iPhone',
+$details = $myService->myMethod($userAgent)->getArrayCopy();
+```
+
+For example, use this user agent:
+
+```text
+Mozilla/5.0 (iPhone; CPU iPhone OS 13_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/78.0.3904.84 Mobile/15E148 Safari/604.1
+```
+
+The array has this content:
+
+```php
+[
+    'type'     => 'smartphone',
+    'brand'    => 'Apple',
+    'model'    => 'iPhone',
     'isMobile' => true,
-    'isBot' => false,
-    'os' =>
-      array (
-        'name' => 'iOS',
-        'version' => '13.2',
-        'platform' => '',
-    ),
-    'client' =>
-      array (
-        'type' => 'browser',
-        'name' => 'Chrome Mobile iOS',
-        'engine' => 'WebKit',
-        'version' => '78.0',
-    ),
-)
+    'isBot'    => false,
+    'os'       => [
+        'name'      => 'iOS',
+        'shortName' => 'IOS',
+        'version'   => '13.2',
+        'platform'  => '',
+        'family'    => 'iOS',
+    ],
+    'client'   => [
+        'type'          => 'browser',
+        'name'          => 'Chrome Mobile iOS',
+        'shortName'     => 'CI',
+        'version'       => '78.0',
+        'engine'        => 'WebKit',
+        'engineVersion' => '605.1.15',
+        'family'        => 'Chrome',
+    ],
+]
 ```

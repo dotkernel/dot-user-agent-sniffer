@@ -8,27 +8,22 @@ use Dot\UserAgentSniffer\Data\ClientData;
 use Dot\UserAgentSniffer\Data\DeviceData;
 use Dot\UserAgentSniffer\Data\OsData;
 use Laminas\Stdlib\ArraySerializableInterface;
-use PHPUnit\Framework\MockObject\Exception;
-use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 class DeviceDataTest extends TestCase
 {
     private DeviceData $subject;
 
-    private OsData|Stub $osData;
+    private OsData $osData;
 
-    private ClientData|Stub $clientData;
+    private ClientData $clientData;
 
-    /**
-     * @throws Exception
-     */
     public function setUp(): void
     {
         $this->subject = new DeviceData();
 
-        $this->osData     = $this->createStub(OsData::class);
-        $this->clientData = $this->createStub(ClientData::class);
+        $this->osData     = (new OsData())->setName('os');
+        $this->clientData = (new ClientData())->setName('client');
     }
 
     public function testObjectImplementsArraySerializable(): void
@@ -103,5 +98,38 @@ class DeviceDataTest extends TestCase
         $this->assertTrue($data['isBot']);
         $this->assertSame($this->osData->getArrayCopy(), $data['os']);
         $this->assertSame($this->clientData->getArrayCopy(), $data['client']);
+    }
+
+    public function testExchangeArrayRestoresArrayCopy(): void
+    {
+        $this->subject
+            ->setType('type')
+            ->setOs($this->osData->setShortName('OS'))
+            ->setClient($this->clientData->setShortName('CL')->setEngineVersion('1.0'));
+
+        $copy = new DeviceData();
+        $copy->exchangeArray($this->subject->getArrayCopy());
+
+        $this->assertSame($this->subject->getArrayCopy(), $copy->getArrayCopy());
+    }
+
+    public function testExchangeArrayKeepsNestedDataWhenKeysAreMissing(): void
+    {
+        $this->subject->setOs($this->osData)->setClient($this->clientData);
+        $this->subject->exchangeArray(['type' => 'type']);
+
+        $this->assertSame('os', $this->subject->getOs()->getName());
+        $this->assertSame('client', $this->subject->getClient()->getName());
+    }
+
+    public function testCloneCopiesNestedData(): void
+    {
+        $this->subject->setOs($this->osData)->setClient($this->clientData);
+        $clone = clone $this->subject;
+        $clone->getOs()->setName('changed');
+        $clone->getClient()->setName('changed');
+
+        $this->assertSame('os', $this->subject->getOs()->getName());
+        $this->assertSame('client', $this->subject->getClient()->getName());
     }
 }

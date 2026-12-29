@@ -7,7 +7,6 @@ namespace DotTest\UserAgentSniffer\Service;
 use DeviceDetector\DeviceDetector;
 use Dot\UserAgentSniffer\Data\DeviceData;
 use Dot\UserAgentSniffer\Service\DeviceService;
-use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\TestCase;
 
 class DeviceServiceTest extends TestCase
@@ -17,27 +16,27 @@ class DeviceServiceTest extends TestCase
 
     private DeviceService $subject;
 
-    /**
-     * @throws Exception
-     */
-    public function testGetDetailsReturnsDeviceData(): void
+    public function testGetDetailsReturnsNewObjectForEachCall(): void
     {
-        $userAgent = 'fake user agent';
+        $this->subject = new DeviceService(new DeviceDetector(), new DeviceData());
 
-        $deviceDetectorMock = $this->createStub(DeviceDetector::class);
-        $deviceDataMock     = $this->createStub(DeviceData::class);
+        $iphone  = $this->subject->getDetails(
+            'Mozilla/5.0 (iPhone; CPU iPhone OS 13_2 like Mac OS X) AppleWebKit/605.1.15'
+            . ' (KHTML, like Gecko) CriOS/78.0.3904.84 Mobile/15E148 Safari/604.1'
+        );
+        $windows = $this->subject->getDetails(
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:134.0) Gecko/20100101 Firefox/134.0'
+        );
 
-        $deviceDataMock->method('getType')->willReturn('smartphone');
-        $deviceDataMock->method('isMobile')->willReturn(true);
-        $deviceDataMock->method('isBot')->willReturn(false);
-
-        $this->subject = new DeviceService($deviceDetectorMock, $deviceDataMock);
-
-        $data = $this->subject->getDetails($userAgent);
-
-        $this->assertSame(self::TYPE_SMARTPHONE, $data->getType());
-        $this->assertFalse($data->isBot());
-        $this->assertTrue($data->isMobile());
+        $this->assertNotSame($iphone, $windows);
+        $this->assertSame(self::TYPE_SMARTPHONE, $iphone->getType());
+        $this->assertSame('Apple', $iphone->getBrand());
+        $this->assertSame('iPhone', $iphone->getModel());
+        $this->assertTrue($iphone->isMobile());
+        $this->assertSame('iOS', $iphone->getOs()->getName());
+        $this->assertSame('Chrome Mobile iOS', $iphone->getClient()->getName());
+        $this->assertSame('desktop', $windows->getType());
+        $this->assertSame('Windows', $windows->getOs()->getName());
     }
 
     public function testInvalidUserAgent(): void
