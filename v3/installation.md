@@ -6,4 +6,4 @@ Install dotkernel/dot-user-agent-sniffer by executing the following Composer com
 composer require dotkernel/dot-user-agent-sniffer
 ```
 
-Before adding this library as a dependency to your service, you need to add `Dot\UserAgentSniffer\ConfigProvider::class,` to your application's `config/config.php` file.
+After you install the package, add `Dot\UserAgentSniffer\ConfigProvider::class,` to the `config/config.php` file of your application.
